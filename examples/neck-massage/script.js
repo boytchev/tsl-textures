@@ -66,6 +66,8 @@ new GLTFLoader().load( `../../assets/models/LeePerrySmith/LeePerrySmith.glb`, gl
 
 	model = gltf.scene.children[ 0 ];
 
+	model.geometry.computeTangents();
+
 	model.material = new THREE.MeshPhysicalNodeMaterial( {
 		map: new THREE.TextureLoader().load( "../../assets/models/LeePerrySmith/Map-COL.jpg" ),
 		positionNode: rotator( neck ),

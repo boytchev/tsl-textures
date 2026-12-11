@@ -49,7 +49,7 @@ light.shadow.camera.right = 100;
 light.shadow.camera.bottom = -100;
 light.shadow.camera.top = 100;
 light.castShadow = true;
-light.shadow.bias = -0.01;
+light.shadow.bias = -0.001;
 light.shadow.radius = 1;
 
 var light2 = new THREE.DirectionalLight( "orange", 0.5 );

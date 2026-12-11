@@ -52,6 +52,7 @@ var knotOptions = { scale: 3, density: uniform( 7 ) },
 			roughnessNode: knotMatrixMap[ 2 ].x,
 		} )
 	);
+knot.geometry.computeTangents();
 knot.position.x = -1.5;
 
 
@@ -70,6 +71,7 @@ var capsuleOptions = { scale: 2, density: uniform( 7 ) },
 			roughnessNode: capsuleMatrixMap[ 2 ].x,
 		} )
 	);
+capsule.geometry.computeTangents();
 capsule.position.x = 1.5;
 
 scene.add( knot, capsule );

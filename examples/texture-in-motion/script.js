@@ -26,7 +26,7 @@ var renderer = new THREE.WebGPURenderer( { antialias: true } );
 renderer.setSize( innerWidth, innerHeight );
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 document.body.appendChild( renderer.domElement );
 
 
@@ -244,14 +244,15 @@ var ANIM_FULL = 11,
 
 var localTime = 0,
 	globalTime = 0,
-	clock = new THREE.Clock();
+	timer = new THREE.Timer();
 
 
 function animationLoop( /* t */ ) {
 
 	hideFallbackWarning( );
 
-	var dT = clock.getDelta();
+	timer.update();
+	var dT = timer.getDelta();
 
 	globalTime += dT*2;
 	localTime += dT*2;

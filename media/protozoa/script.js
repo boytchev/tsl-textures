@@ -67,7 +67,7 @@ camera.position.set( 0, 0, 8 );
 
 var renderer = new THREE.WebGPURenderer( { antialias: true } );
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.setSize( innerWidth, innerHeight );
 document.body.appendChild( renderer.domElement );
 
@@ -176,7 +176,7 @@ var blob = new THREE.Mesh(
 	new THREE.MeshPhysicalNodeMaterial( {
 		side: THREE.DoubleSide,
 		transparent: true,
-		colorNode: protozoa( blobParams ).mul( 2 ),
+		colorNode: protozoa( blobParams ).mul( 1 ),
 		opacity: 1,
 
 		roughness: 0.65,
@@ -186,7 +186,8 @@ var blob = new THREE.Mesh(
 		thickness: 15,
 
 		iridescence: 1.2,
-		iridescenceThicknessRange: [ 100, 1000 ],
+		iridescenceThicknessMinimum: 100,
+		iridescenceThicknessMaximum: 1000,
 
 		specularIntensity: 2,
 

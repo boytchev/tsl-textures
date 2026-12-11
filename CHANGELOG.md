@@ -1,5 +1,8 @@
 # TSL Textures
 
+## 3.0.6
+* Upgraded to Three.js r187
+
 ## 3.0.5
 * Fixed issues with translator, scaler, rotator and supersphere
 

@@ -125,6 +125,8 @@ function animationLoop( t ) {
 	melon.rotation.y = t / 2500;
 	melon.scale.setScalar( data.scale );
 
+	melon.geometry.computeTangents();
+
 	renderer.render( scene, camera );
 
 }

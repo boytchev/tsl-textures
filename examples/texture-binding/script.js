@@ -86,7 +86,7 @@ camera.lookAt( 0, 0.4, 0 );
 var renderer = new THREE.WebGPURenderer( { antialias: true } );
 renderer.setSize( innerWidth, innerHeight );
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 document.body.appendChild( renderer.domElement );
 
 var light = new THREE.SpotLight( 'bisque', 1000 );

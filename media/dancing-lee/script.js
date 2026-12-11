@@ -20,7 +20,7 @@ var renderer = new THREE.WebGPURenderer( { antialias: true } );
 renderer.setSize( innerWidth, innerHeight );
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 document.body.appendChild( renderer.domElement );
 
 
@@ -163,10 +163,12 @@ new GLTFLoader().load( `../../assets/models/LeePerrySmith/LeePerrySmith.glb`, gl
 
 	modelA = gltf.scene.children[ 0 ];
 
+	modelA.geometry.computeTangents();
+
 	modelA.material = new THREE.MeshPhysicalNodeMaterial( {
 		map: new THREE.TextureLoader().load( "../../assets/models/LeePerrySmith/Map-COL.jpg" ),
 		positionNode: rotator( neckA ),
-		normalNode: rotator.normal( neckA ),
+		//normalNode: rotator.normal( neckA ),
 	} );
 
 	modelA.position.set( 0, -1, 6 );
@@ -175,11 +177,13 @@ new GLTFLoader().load( `../../assets/models/LeePerrySmith/LeePerrySmith.glb`, gl
 
 	modelB = modelA.clone();
 
+	modelB.geometry.computeTangents();
+
 	modelB.material = new THREE.MeshPhysicalNodeMaterial( {
 		color: new THREE.Color( 0xC0C8D0 ),
 		map: modelA.material.map,
 		positionNode: rotator( neckB ),
-		normalNode: rotator.normal( neckB ),
+		//normalNode: rotator.normal( neckB ),
 	} );
 
 	modelA.position.set( 0, -1, -6 );
