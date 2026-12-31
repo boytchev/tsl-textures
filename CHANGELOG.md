@@ -1,5 +1,8 @@
 # TSL Textures
 
+## 3.0.7
+* Added "Wool" in "wool.js"
+
 ## 3.0.6
 * Upgraded to Three.js r187
 

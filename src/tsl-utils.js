@@ -7,6 +7,7 @@
 //	voronoi2(pos,jitter,...)		- voronoi cells but returns vec2
 //	voronoi3(pos,jitter,...)		- voronoi cells but returns vec3
 //	vnoise(pos)						- simple noise -> [-1,1]
+//	vnoise3(pos)					- simple 3D noise -> [-1,1]
 //	approximateNormal(pos,posU,posV) - approximate normal vector
 //  toHsl(vec3)						- convert rgb to hsl
 //  hsl(vec3)						- convert hsl to rgb
@@ -18,7 +19,7 @@
 
 
 
-import { add, cos, cross, float, Fn, If, log2, max, min, mul, pow, remap, rotate, select, sin, smoothstep, sub, transformNormalToView, vec3 } from 'three/tsl';
+import { add, cos, cross, float, floatBitsToUint, Fn, If, log2, max, min, mul, pow, remap, rotate, select, sin, smoothstep, sub, transformNormalToView, uvec3, vec3 } from 'three/tsl';
 
 
 
@@ -32,6 +33,25 @@ const vnoise = Fn( ([ v ])=>{
 	type: 'float',
 	inputs: [
 		{ name: 'v', type: 'vec3' },
+	]
+} );
+
+
+// simple vector noise, vec3->vec3[-1,1]
+
+const vnoise3 = Fn( ([ v ]) => {
+
+	// the magic values are sqrt(2), e, sqrt(3), pi, phi, sqrt(5)
+	var u = floatBitsToUint( v.mul( vec3( 141421356, 2718281828, 1732050807 ) ) ).toVar(),
+		xored = u.x.bitXor( u.y ).bitXor( u.z ).mul( uvec3( 3141592653, 1618033988, 2236067977 ) );
+
+	return vec3( xored ).div( float( 0xffffffff ) ).mul( 2 ).sub( 1 );
+
+} ).setLayout( {
+	name: 'vnoise3',
+	type: 'vec3',
+	inputs: [
+		{ name: 'v', type: 'vec3' }
 	]
 } );
 
@@ -327,6 +347,7 @@ export
 	toHsl,
 	rotatePivot,
 	vnoise,
+	vnoise3,
 	spherical,
 	selectPlanar,
 };

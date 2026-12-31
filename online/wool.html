@@ -1,0 +1,67 @@
+﻿<!DOCTYPE html>
+
+
+<html>
+
+
+<head>
+	<meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+
+	<link rel="shortcut icon" type="image/png" href="../assets/logo/logo.png"/>
+	<link rel="stylesheet" href="styles.css">
+
+	<script type="importmap">
+	  {
+		"imports": {
+			"three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+			"three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+			"three/tsl": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
+			"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+			"tsl-textures": "../dist/tsl-textures.min.js"
+		}
+	  }
+	</script>
+</head>
+
+
+<body>
+
+	<script type="module">
+
+import { install, params, model, USE_HEAD } from "./online.js";
+import { wool } from "tsl-textures";
+
+var gui = install( wool );
+
+
+gui.add( params, 'scale' )
+	.min( 0 ).max( 4 )
+	.name( 'Noise <right>scale</right>' )
+	.$input.classList.add( 'top' );
+
+gui.add( params, 'rough' )
+	.min( 1 ).max( 7 ).step( 1 )
+	.name( '<right>rough</right>' )
+
+/*
+gui.add( params, 'bump' )
+	.min( 0 ).max( 1 )
+	.name( '<right>bump</right>' )
+*/
+
+gui.add( params, 'fray' )
+	.min( 0 ).max( 1 )
+	.name( '<right>fray</right>' )
+	.$input.classList.add( 'bottom' );
+
+gui.addColor( params, 'color' )
+	.name( 'Color <right>main</right>' )
+	.$text.classList.add( 'top' );
+
+gui.addColor( params, 'background' )
+	.name( '<right>background</right>' )
+	.$text.classList.add( 'bottom' );
+
+	</script>
+</body>
+</html>

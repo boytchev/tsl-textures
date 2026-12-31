@@ -7,6 +7,8 @@
 export * from './tsl-utils.js';
 
 
+export { wool } from './wool.js';
+
 export { brain } from './brain.js';
 export { camouflage } from './camouflage.js';
 export { caveArt } from './cave-art.js';

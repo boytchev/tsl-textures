@@ -1,4 +1,4 @@
-// TSL Textures v3.0.5
+// TSL Textures v3.0.6
 
 'use strict';
 
@@ -15,6 +15,25 @@ const vnoise = tsl.Fn( ([ v ])=>{
 	type: 'float',
 	inputs: [
 		{ name: 'v', type: 'vec3' },
+	]
+} );
+
+
+// simple vector noise, vec3->vec3[-1,1]
+
+const vnoise3 = tsl.Fn( ([ v ]) => {
+
+	// the magic values are sqrt(2), e, sqrt(3), pi, phi, sqrt(5)
+	var u = tsl.floatBitsToUint( v.mul( tsl.vec3( 141421356, 2718281828, 1732050807 ) ) ).toVar(),
+		xored = u.x.bitXor( u.y ).bitXor( u.z ).mul( tsl.uvec3( 3141592653, 1618033988, 2236067977 ) );
+
+	return tsl.vec3( xored ).div( tsl.float( 0xffffffff ) ).mul( 2 ).sub( 1 );
+
+} ).setLayout( {
+	name: 'vnoise3',
+	type: 'vec3',
+	inputs: [
+		{ name: 'v', type: 'vec3' }
 	]
 } );
 
@@ -297,6 +316,226 @@ const selectPlanar = tsl.Fn( ([ pos, selAngles, selCenter, selWidth ])=>{
 		{ name: 'selWidth', type: 'float' },
 	]
 } );
+
+var defaults$Q = {
+	$name: 'Wool',
+
+	position: tsl.positionLocal,
+	scale: 2,
+	rough: 5,
+	//bump: 0.1,
+	fray: 0,
+
+	color: new three.Color( 'linen' ),
+	background: new three.Color( 'dimgray' ),
+
+	seed: 0,
+};
+
+
+
+// 3D Perlin noise returning vec4( value, dN/dx, dN/dy, dN/dz )
+var perlinDerivative = tsl.Fn( ([ p ]) => {
+
+	var i = tsl.floor( p ).toVar(),
+		f = tsl.fract( p ).toVar();
+
+	var u = tsl.mul( f, f, f, f.mul( f.mul( 6 ).sub( 15 ) ).add( 10 ) ).toVar(),
+		du = tsl.mul( 30, f, f, f.mul( f.sub( 2 ) ).add( 1 ) ).toVar();
+
+	// 8 corner gradients
+	var ga = vnoise3( i.add( tsl.vec3( 0, 0, 0 ) ) ).toVar(),
+		gb = vnoise3( i.add( tsl.vec3( 1, 0, 0 ) ) ).toVar(),
+		gc = vnoise3( i.add( tsl.vec3( 0, 1, 0 ) ) ).toVar(),
+		gd = vnoise3( i.add( tsl.vec3( 1, 1, 0 ) ) ).toVar(),
+		ge = vnoise3( i.add( tsl.vec3( 0, 0, 1 ) ) ).toVar(),
+		gf = vnoise3( i.add( tsl.vec3( 1, 0, 1 ) ) ).toVar(),
+		gg = vnoise3( i.add( tsl.vec3( 0, 1, 1 ) ) ).toVar(),
+		gh = vnoise3( i.add( tsl.vec3( 1, 1, 1 ) ) ).toVar();
+
+	// corner projections
+	var va = tsl.dot( ga, f.sub( tsl.vec3( 0, 0, 0 ) ) ).toVar(),
+		vb = tsl.dot( gb, f.sub( tsl.vec3( 1, 0, 0 ) ) ).toVar(),
+		vc = tsl.dot( gc, f.sub( tsl.vec3( 0, 1, 0 ) ) ).toVar(),
+		vd = tsl.dot( gd, f.sub( tsl.vec3( 1, 1, 0 ) ) ).toVar(),
+		ve = tsl.dot( ge, f.sub( tsl.vec3( 0, 0, 1 ) ) ).toVar(),
+		vf = tsl.dot( gf, f.sub( tsl.vec3( 1, 0, 1 ) ) ).toVar(),
+		vg = tsl.dot( gg, f.sub( tsl.vec3( 0, 1, 1 ) ) ).toVar(),
+		vh = tsl.dot( gh, f.sub( tsl.vec3( 1, 1, 1 ) ) ).toVar();
+
+	// trilinear interpolation coefficients
+	var k0 = va,
+		k1 = vb.sub( va ),
+		k2 = vc.sub( va ),
+		k3 = ve.sub( va ),
+		k4 = va.sub( vb ).sub( vc ).add( vd ),
+		k5 = va.sub( vc ).sub( ve ).add( vg ),
+		k6 = va.sub( vb ).sub( ve ).add( vf ),
+		k7 = va.negate().add( vb ).add( vc ).sub( vd ).add( ve ).sub( vf ).sub( vg ).add( vh );
+
+	var g0 = ga,
+		g1 = gb.sub( ga ),
+		g2 = gc.sub( ga ),
+		g3 = ge.sub( ga ),
+		g4 = ga.sub( gb ).sub( gc ).add( gd ),
+		g5 = ga.sub( gc ).sub( ge ).add( gg ),
+		g6 = ga.sub( gb ).sub( ge ).add( gf ),
+		g7 = ga.negate().add( gb ).add( gc ).sub( gd ).add( ge ).sub( gf ).sub( gg ).add( gh );
+
+	var value = tsl.add(
+		k0,
+		k1.mul( u.x ),
+		k2.mul( u.y ),
+		k3.mul( u.z ),
+		k4.mul( u.x, u.y ),
+		k5.mul( u.y, u.z ),
+		k6.mul( u.z, u.x ),
+		k7.mul( u.x, u.y, u.z )
+	);
+
+	var deriv = tsl.add(
+		g0,
+		g1.mul( u.x ),
+		g2.mul( u.y ),
+		g3.mul( u.z ),
+		g4.mul( u.x, u.y ),
+		g5.mul( u.y, u.z ),
+		g6.mul( u.z, u.x ),
+		g7.mul( u.x, u.y, u.z ),
+		du.mul( tsl.add(
+			tsl.vec3( k1, k2, k3 ),
+			tsl.vec3( k4, k5, k6 ).mul( u.yzx ),
+			tsl.vec3( k6, k4, k5 ).mul( u.zxy ),
+			tsl.vec3( k7 ).mul( u.yzx, u.zxy )
+		) )
+	);
+
+	return tsl.vec4( value, deriv );
+
+} ).setLayout( {
+	name: 'perlinDerivative',
+	type: 'vec4',
+	inputs: [ { name: 'p', type: 'vec3' } ]
+} );
+
+
+
+// 3D fractal using the 3D gradient
+var fractal_wool = tsl.Fn( ([ p, octaves, fray ]) => {
+
+	var pos = p.toVar(),
+		sum = tsl.vec3( 0.0 ).toVar(),
+		weight = tsl.float( 0.0 ).toVar(),
+		a = tsl.float( 1.0 ).toVar(),
+		f = fray.mul( 2 ).add( 1.9 );
+
+	tsl.Loop( octaves, () => {
+
+		var drv = perlinDerivative( pos ).yzw;
+		sum.addAssign( a.mul( drv ) );
+		weight.addAssign( a );
+		a.mulAssign( 0.5 );
+		pos.mulAssign( f );
+
+	} );
+
+	var height = sum.div( weight ).abs().toVar();
+
+	return tsl.max( height.x, height.y, height.z );
+
+} ).setLayout( {
+	name: 'fractal_wool',
+	type: 'float',
+	inputs: [
+		{ name: 'p', type: 'vec3' },
+		{ name: 'octaves', type: 'int' },
+		{ name: 'fray', type: 'float' },
+	]
+} );
+
+
+
+var woolRaw = tsl.Fn( ([ position, scale, rough, fray, color, background, /*bump,*/ seed ]) => {
+
+	var pos = position.mul( tsl.exp( scale ) ).add( seed ).toVar(),
+		k = fractal_wool( pos, rough, fray ).toVar();
+
+	return tsl.mix( background, color, k ).mul( k.smoothstep( -1, 1 ) );
+
+} ).setLayout( {
+	name: 'woolRaw',
+	type: 'vec3',
+	inputs: [
+		{ name: 'position', type: 'vec3' },
+		{ name: 'scale', type: 'float' },
+		{ name: 'rougn', type: 'int' },
+		{ name: 'fray', type: 'float' },
+		{ name: 'color', type: 'vec3' },
+		{ name: 'background', type: 'vec3' },
+		//		{ name: 'bump', type: 'float' },
+		{ name: 'seed', type: 'float' },
+	] }
+);
+
+
+/*
+var woolNormalRaw = Fn( ([ position, scale, rough, fray, / *color, background,* / bump, seed ]) => {
+
+	var pos = position.mul( exp( scale ) ).add( seed ).toVar(),
+		EPS = 0.01;
+
+	var h  = fractal_wool( pos, rough, fray ).toVar(),
+		hx = fractal_wool( pos.add( vec3( EPS, 0, 0 ) ), rough, fray ).sub( h ),
+		hy = fractal_wool( pos.add( vec3( 0, EPS, 0 ) ), rough, fray ).sub( h ),
+		hz = fractal_wool( pos.add( vec3( 0, 0, EPS ) ), rough, fray ).sub( h );
+
+	// 3D gradient of the scalar wool field in local space
+	var grad = vec3( hx, hy, hz ).div( EPS ).toVar();
+
+	// project gradient onto the surface tangent plane
+	var tangentGrad = grad.sub( normalLocal.mul( grad.dot( normalLocal ) ) );
+
+	// perturb normalLocal and convert to view space for material.normalNode
+	return transformNormalToView( normalLocal.sub( tangentGrad.mul( bump ) ).normalize( ) );
+
+} ).setLayout( {
+	name: 'woolNormalRaw',
+	type: 'vec3',
+	inputs: [
+		{ name: 'position', type: 'vec3' },
+		{ name: 'scale', type: 'float' },
+		{ name: 'rough', type: 'int' },
+		{ name: 'fray', type: 'float' },
+//		{ name: 'color', type: 'vec3' },
+//		{ name: 'background', type: 'vec3' },
+		{ name: 'bump', type: 'float' },
+		{ name: 'seed', type: 'float' },
+	] }
+);
+*/
+
+
+function wool( params={} ) {
+
+	var { position, scale, rough, fray, color, background, /*bump,*/ seed } = { ...defaults$Q, ...params };
+
+	return woolRaw( position, scale, rough, fray, color, background, /*bump,*/ seed );
+
+}
+
+
+/*
+wool.normal = function ( params={} ) {
+
+	var { position, scale, rough, fray, / *color, background,* / bump, seed } = { ...defaults, ...params };
+
+	return woolNormalRaw( position, scale, rough, fray, / *color, background,* / bump, seed );
+
+};
+*/
+
+
+wool.defaults = defaults$Q;
 
 var defaults$P = {
 	$name: 'Brain',
@@ -4755,9 +4994,11 @@ exports.toHsl = toHsl;
 exports.translator = translator;
 exports.turbulentSmoke = turbulentSmoke;
 exports.vnoise = vnoise;
+exports.vnoise3 = vnoise3;
 exports.voronoiCells = voronoiCells;
 exports.waterDrops = waterDrops;
 exports.watermelon = watermelon;
 exports.waves = waves;
 exports.wood = wood;
+exports.wool = wool;
 exports.zebraLines = zebraLines;
