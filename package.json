@@ -1,6 +1,6 @@
 {
   "name": "tsl-textures",
-  "version": "3.0.7",
+  "version": "3.0.8",
   "description": "A collection of Three.js Shading Language (TSL) textures ",
   "type": "module",
   "main": "./src/tsl-textures.js",
