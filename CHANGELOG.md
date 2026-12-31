@@ -1,5 +1,8 @@
 # TSL Textures
 
+## 3.0.8
+* Fixed vnoise3 as in Firefox the 23-bit float mantissa is managed differently
+
 ## 3.0.7
 * Added "Wool" in "wool.js"
 

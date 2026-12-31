@@ -1,4 +1,4 @@
-// TSL Textures v3.0.6
+// TSL Textures v3.0.7
 
 'use strict';
 
@@ -23,11 +23,14 @@ const vnoise = tsl.Fn( ([ v ])=>{
 
 const vnoise3 = tsl.Fn( ([ v ]) => {
 
+	// the previous versions failed in FireFox. Geminit suggested this:
+	// bitcast raw float bits FIRST, then multiply in exact 32-bit uint space
+
 	// the magic values are sqrt(2), e, sqrt(3), pi, phi, sqrt(5)
-	var u = tsl.floatBitsToUint( v.mul( tsl.vec3( 141421356, 2718281828, 1732050807 ) ) ).toVar(),
+	var u = tsl.floatBitsToUint( v ).mul( tsl.uvec3( 141421356, 2718281828, 1732050807 ) ).toVar(),
 		xored = u.x.bitXor( u.y ).bitXor( u.z ).mul( tsl.uvec3( 3141592653, 1618033988, 2236067977 ) );
 
-	return tsl.vec3( xored ).div( tsl.float( 0xffffffff ) ).mul( 2 ).sub( 1 );
+	return tsl.vec3( xored ).div( tsl.float( tsl.uint( 0xffffffff ) ) ).mul( 2 ).sub( 1 );
 
 } ).setLayout( {
 	name: 'vnoise3',

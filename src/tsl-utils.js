@@ -19,7 +19,7 @@
 
 
 
-import { add, cos, cross, float, floatBitsToUint, Fn, If, log2, max, min, mul, pow, remap, rotate, select, sin, smoothstep, sub, transformNormalToView, uvec3, vec3 } from 'three/tsl';
+import { add, cos, cross, float, floatBitsToUint, Fn, If, log2, max, min, mul, pow, remap, rotate, select, sin, smoothstep, sub, transformNormalToView, uint, uvec3, vec3 } from 'three/tsl';
 
 
 
@@ -41,11 +41,14 @@ const vnoise = Fn( ([ v ])=>{
 
 const vnoise3 = Fn( ([ v ]) => {
 
+	// the previous versions failed in FireFox. Geminit suggested this:
+	// bitcast raw float bits FIRST, then multiply in exact 32-bit uint space
+
 	// the magic values are sqrt(2), e, sqrt(3), pi, phi, sqrt(5)
-	var u = floatBitsToUint( v.mul( vec3( 141421356, 2718281828, 1732050807 ) ) ).toVar(),
+	var u = floatBitsToUint( v ).mul( uvec3( 141421356, 2718281828, 1732050807 ) ).toVar(),
 		xored = u.x.bitXor( u.y ).bitXor( u.z ).mul( uvec3( 3141592653, 1618033988, 2236067977 ) );
 
-	return vec3( xored ).div( float( 0xffffffff ) ).mul( 2 ).sub( 1 );
+	return vec3( xored ).div( float( uint( 0xffffffff ) ) ).mul( 2 ).sub( 1 );
 
 } ).setLayout( {
 	name: 'vnoise3',

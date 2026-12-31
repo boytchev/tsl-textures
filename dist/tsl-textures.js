@@ -1,6 +1,6 @@
-// TSL Textures v3.0.6
+// TSL Textures v3.0.7
 
-import { Fn, vec3, floatBitsToUint, uvec3, float, sub, transformNormalToView, cross, remap, pow, mul, log2, min, max, add, If, select, sin, cos, rotate, smoothstep, floor, fract, dot, vec4, Loop, exp, mix, positionLocal, mx_fractal_noise_float, mx_noise_float, time, positionGeometry, or, acos, clamp, normalLocal, tangentLocal, int, oneMinus, abs, equirectUV, screenSize, exp2, div, round, remapClamp, screenUV, sqrt, mat2, mod, distance, radians, matcapUV, mx_worley_noise_float, sign, tan, screenCoordinate, reciprocal, vec2, mx_worley_noise_vec2, mx_fractal_noise_vec3, mx_worley_noise_vec3, vertexColor, Discard, Switch, positionView } from 'three/tsl';
+import { Fn, vec3, floatBitsToUint, uvec3, float, uint, sub, transformNormalToView, cross, remap, pow, mul, log2, min, max, add, If, select, sin, cos, rotate, smoothstep, floor, fract, dot, vec4, Loop, exp, mix, positionLocal, mx_fractal_noise_float, mx_noise_float, time, positionGeometry, or, acos, clamp, normalLocal, tangentLocal, int, oneMinus, abs, equirectUV, screenSize, exp2, div, round, remapClamp, screenUV, sqrt, mat2, mod, distance, radians, matcapUV, mx_worley_noise_float, sign, tan, screenCoordinate, reciprocal, vec2, mx_worley_noise_vec2, mx_fractal_noise_vec3, mx_worley_noise_vec3, vertexColor, Discard, Switch, positionView } from 'three/tsl';
 export { mx_fractal_noise_float as fractal, mx_fractal_noise_vec3 as fractal3, mx_noise_float as noise, mx_noise_vec3 as noise3, mx_worley_noise_float as voronoi, mx_worley_noise_vec2 as voronoi2, mx_worley_noise_vec3 as voronoi3 } from 'three/tsl';
 import { Color, Vector3, Vector2 } from 'three';
 
@@ -22,11 +22,14 @@ const vnoise = Fn( ([ v ])=>{
 
 const vnoise3 = Fn( ([ v ]) => {
 
+	// the previous versions failed in FireFox. Geminit suggested this:
+	// bitcast raw float bits FIRST, then multiply in exact 32-bit uint space
+
 	// the magic values are sqrt(2), e, sqrt(3), pi, phi, sqrt(5)
-	var u = floatBitsToUint( v.mul( vec3( 141421356, 2718281828, 1732050807 ) ) ).toVar(),
+	var u = floatBitsToUint( v ).mul( uvec3( 141421356, 2718281828, 1732050807 ) ).toVar(),
 		xored = u.x.bitXor( u.y ).bitXor( u.z ).mul( uvec3( 3141592653, 1618033988, 2236067977 ) );
 
-	return vec3( xored ).div( float( 0xffffffff ) ).mul( 2 ).sub( 1 );
+	return vec3( xored ).div( float( uint( 0xffffffff ) ) ).mul( 2 ).sub( 1 );
 
 } ).setLayout( {
 	name: 'vnoise3',
