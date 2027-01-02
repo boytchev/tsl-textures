@@ -7,6 +7,7 @@
 export * from './tsl-utils.js';
 
 
+export { scribbles } from './scribbles.js';
 export { wool } from './wool.js';
 
 export { brain } from './brain.js';

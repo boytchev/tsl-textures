@@ -1,0 +1,83 @@
+﻿<!DOCTYPE html>
+
+
+<html>
+
+
+<head>
+	<meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+
+	<link rel="shortcut icon" type="image/png" href="../assets/logo/logo.png"/>
+	<link rel="stylesheet" href="styles.css">
+
+	<script type="importmap">
+	  {
+		"imports": {
+			"three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+			"three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+			"three/tsl": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
+			"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+			"tsl-textures": "../dist/tsl-textures.min.js"
+		}
+	  }
+	</script>
+</head>
+
+
+<body>
+
+	<script type="module">
+
+import { install, params, model } from "./online.js";
+import { scribbles } from "tsl-textures";
+
+var gui = install( scribbles );
+
+
+gui.add( params, 'scale' )
+	.min( 0 ).max( 4 )
+	.name( 'Strokes <right>scale</right>' )
+	.$input.classList.add( 'top' );
+
+gui.add( params, 'amplitude' )
+	.min( 0 ).max( 1 )
+	.name( '<right>amplitude</right>' )
+
+gui.add( params, 'frequency' )
+	.min( 0 ).max( 20 )
+	.name( '<right>frequency</right>' )
+
+gui.add( params, 'thickness' )
+	.min( 0 ).max( 1 )
+	.name( '<right>thickness</right>' )
+
+gui.add( params, 'blur' )
+	.min( 0 ).max( 1 )
+	.name( '<right>blur</right>' )
+	.$input.classList.add( 'bottom' );
+
+gui.add( params, 'levels' )
+	.min( 1 ).max( 25 ).step( 1 )
+	.name( 'Levels<right>count</right>' )
+	.$input.classList.add( 'top' );
+
+gui.add( params, 'levelsVariation' )
+	.min( 0 ).max( 1 )
+	.name( '<right>variation</right>' )
+	.$input.classList.add( 'bottom' );
+
+gui.addColor( params, 'color' )
+	.name( 'Color <right>main</right>' )
+	.$text.classList.add( 'top' );
+
+gui.add( params, 'colorVariation' )
+	.min( 0 ).max( 1 )
+	.name( '<right>variation</right>' )
+
+gui.addColor( params, 'background' )
+	.name( '<right>background</right>' )
+	.$text.classList.add( 'bottom' );
+
+	</script>
+</body>
+</html>
